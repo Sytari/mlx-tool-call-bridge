@@ -1,0 +1,46 @@
+[Unit]
+Description=mlx-tool-call-bridge (stream→sync translation for OpenAI-compatible tool calling)
+Documentation=https://github.com/Sytari/mlx-tool-call-bridge
+Documentation=https://github.com/openclaw/openclaw/issues/24815
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Edit User/Group to match your environment
+User=nobody
+Group=nogroup
+# Edit WorkingDirectory to where you cloned the repo
+WorkingDirectory=/opt/mlx-tool-call-bridge
+
+# Edit these three to match your deployment:
+Environment=BRIDGE_HOST=0.0.0.0
+Environment=BRIDGE_PORT=8082
+Environment=BRIDGE_UPSTREAM=http://127.0.0.1:8080
+Environment=BRIDGE_TIMEOUT_S=300
+Environment=LOG_LEVEL=INFO
+
+# Python path — adjust to your Python 3.11+ install
+ExecStart=/usr/bin/python3 /opt/mlx-tool-call-bridge/server.py
+
+Restart=on-failure
+RestartSec=5s
+
+# Hardening — safe defaults for a process that only does HTTP I/O
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=mlx-bridge
+
+[Install]
+WantedBy=multi-user.target
